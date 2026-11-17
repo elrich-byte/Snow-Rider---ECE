@@ -1,0 +1,7 @@
+# classes compilées
+out/
+# état des tronçons, propre à chaque poste
+*.etat
+
+# fichiers systeme macOS
+.DS_Store
