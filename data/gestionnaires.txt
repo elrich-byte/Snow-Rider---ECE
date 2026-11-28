@@ -1,0 +1,3 @@
+# Comptes des gestionnaires (valeurs de démonstration) : identifiant;motDePasse
+admin;snow2026
+pisteur;neige

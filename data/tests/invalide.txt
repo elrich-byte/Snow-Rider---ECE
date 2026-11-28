@@ -1,0 +1,11 @@
+# Fichier volontairement erroné : il sert aux tests de validation.
+DOMAINE;Domaine cassé
+POINT;A;Bas;1000;ENTREE;0;100
+POINT;B;Haut;deux mille;POINT_HAUT;0;0
+POINT;A;Doublon;1500;CROISEMENT;50;50
+POINT;C;Milieu;1500;PLATEAU;50;50
+PISTE;P1;Montante;A;C;BLEUE;1200
+PISTE;P2;Fantôme;C;Z;VERTE;800
+PISTE;P3;Négative;C;A;ROSE;-50
+REMONTEE;R1;Incomplète;A;C;TELESIEGE;900
+TELEPORT;X;Y
