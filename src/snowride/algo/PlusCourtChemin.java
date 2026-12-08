@@ -18,20 +18,7 @@ import snowride.model.Piste;
 import snowride.model.Point;
 import snowride.model.Troncon;
 
-/**
- * Recherche de plus courts chemins par l'algorithme de Dijkstra.
- * <p>
- * Source : E. W. Dijkstra, « A note on two problems in connexion with graphs »,
- * Numerische Mathematik, 1959 ; version avec file de priorité décrite dans
- * Cormen, Leiserson, Rivest, Stein, « Introduction to Algorithms », chap. 24.
- * <p>
- * L'algorithme convient car tous les coûts utilisés (durée, distance, pénalités) sont
- * positifs ou nuls. Avec des listes d'adjacence et un tas binaire
- * ({@link PriorityQueue}), la complexité est O((n + m) log n) : chaque arc peut provoquer
- * une insertion dans le tas, et chaque extraction coûte O(log n). On utilise la variante
- * « à suppression paresseuse » : un sommet peut figurer plusieurs fois dans le tas et les
- * entrées périmées sont ignorées à l'extraction.
- */
+/** Recherche de plus courts chemins par l'algorithme de Dijkstra. */
 public final class PlusCourtChemin {
     private PlusCourtChemin() {
     }
@@ -40,12 +27,7 @@ public final class PlusCourtChemin {
     private record Noeud(Point point, double cout) {
     }
 
-    /**
-     * Résultat d'un Dijkstra depuis une source.
-     *
-     * @param cout coût minimal pour chaque point atteint
-     * @param pred arc par lequel chaque point a été atteint au mieux
-     */
+    /** Résultat d'un Dijkstra depuis une source. */
     public record Resultat(Map<Point, Double> cout, Map<Point, Troncon> pred) {
         /** @return le coût pour atteindre le point, ou l'infini s'il est inatteignable */
         public double cout(Point p) {
@@ -53,17 +35,7 @@ public final class PlusCourtChemin {
         }
     }
 
-    /**
-     * Calcule les plus courts chemins depuis une source vers tous les points atteignables.
-     *
-     * @param domaine graphe du domaine
-     * @param source  point de départ
-     * @param filtre  arcs utilisables (les autres sont ignorés)
-     * @param cout    coût positif ou nul de chaque arc
-     * @param inverse si vrai, les arcs sont parcourus à l'envers : on obtient alors le coût
-     *                pour <em>rejoindre</em> la source depuis chaque point
-     * @return les coûts et les prédécesseurs
-     */
+    /** Calcule les plus courts chemins depuis une source vers tous les points atteignables. */
     public static Resultat dijkstra(Domaine domaine, Point source, Predicate<Troncon> filtre,
                                     ToDoubleFunction<Troncon> cout, boolean inverse) {
         Map<Point, Double> dist = new HashMap<>();
@@ -94,11 +66,7 @@ public final class PlusCourtChemin {
         return new Resultat(dist, pred);
     }
 
-    /**
-     * Plus court chemin entre deux points pour un coût donné.
-     *
-     * @return le chemin, ou vide si l'arrivée est inatteignable
-     */
+    /** Plus court chemin entre deux points pour un coût donné. */
     public static Optional<Itineraire> chemin(Domaine domaine, Point depart, Point arrivee,
                                               Predicate<Troncon> filtre, ToDoubleFunction<Troncon> cout) {
         Resultat r = dijkstra(domaine, depart, filtre, cout, false);
@@ -116,20 +84,7 @@ public final class PlusCourtChemin {
         return Optional.of(new Itineraire(depart, etapes));
     }
 
-    /**
-     * Itinéraire entre deux points selon les préférences de l'usager (UC3).
-     * <ul>
-     * <li>DUREE : coût = durée du tronçon ;</li>
-     * <li>DISTANCE : coût = longueur ;</li>
-     * <li>MOINS_REMONTEES : ordre lexicographique (nombre de remontées, puis durée), obtenu en
-     * ajoutant une pénalité supérieure à toute durée possible pour chaque remontée ;</li>
-     * <li>PLUS_FACILE : on cherche le niveau de piste le plus bas pour lequel un chemin existe
-     * (au plus quatre Dijkstra), puis on prend le plus rapide à ce niveau ;</li>
-     * <li>PERSONNALISE : somme pondérée, voir {@link Preferences#coutPersonnalise(Troncon)}.</li>
-     * </ul>
-     *
-     * @return l'itinéraire, ou vide s'il n'en existe aucun avec ces préférences
-     */
+    /** Itinéraire entre deux points selon les préférences de l'usager (UC3). */
     public static Optional<Itineraire> itineraire(Domaine domaine, Point depart, Point arrivee, Preferences prefs) {
         Predicate<Troncon> filtre = prefs::accepte;
         switch (prefs.critere()) {

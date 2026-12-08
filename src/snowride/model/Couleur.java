@@ -1,10 +1,6 @@
 package snowride.model;
 
-/**
- * Niveau de difficulté d'une piste selon la classification française.
- * Chaque couleur porte une vitesse moyenne de descente, utilisée pour estimer
- * la durée d'une piste (hypothèse H4 du cahier des charges).
- */
+/** Niveau de difficulté d'une piste selon la classification française. */
 public enum Couleur {
     VERTE(1, "verte", 5.5),
     BLEUE(2, "bleue", 8.0),
@@ -36,13 +32,7 @@ public enum Couleur {
         return vitesse;
     }
 
-    /**
-     * Retrouve une couleur à partir de son nom, sans tenir compte de la casse.
-     *
-     * @param texte nom lu dans un fichier ou saisi par l'utilisateur
-     * @return la couleur correspondante
-     * @throws IllegalArgumentException si le nom ne correspond à aucune couleur
-     */
+    /** Retrouve une couleur à partir de son nom, sans tenir compte de la casse. */
     public static Couleur lire(String texte) {
         String t = texte.trim().toUpperCase();
         if (t.endsWith("E") || t.endsWith("R")) {

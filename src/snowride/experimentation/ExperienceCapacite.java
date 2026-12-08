@@ -17,20 +17,7 @@ import snowride.model.Point;
 import snowride.model.Remontee;
 import snowride.model.Troncon;
 
-/**
- * Première expérimentation sur la capacité des remontées (livrable 3).
- * <p>
- * Le programme charge un domaine, calcule les deux indicateurs de {@link Saturation} (débit
- * maximal avec coupe minimale, taux de charge estimé), puis rejoue les calculs pour des
- * scénarios d'amélioration donnés sur la ligne de commande.
- * <pre>
- * java -cp out snowride.experimentation.ExperienceCapacite fichier.txt frequentation [scenario...]
- *   scenario : ID=capacite            capacité modifiée (augmentation, doublement)
- *              ID=capacite/trajet     installation remplacée : capacité et durée de trajet (minutes)
- *   plusieurs modifications dans un même scénario sont séparées par des virgules
- * </pre>
- * Rien n'est modifié dans le domaine ni dans les fichiers.
- */
+/** Première expérimentation sur la capacité des remontées (livrable 3). */
 public final class ExperienceCapacite {
     private ExperienceCapacite() {
     }

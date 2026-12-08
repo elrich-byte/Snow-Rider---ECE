@@ -15,25 +15,12 @@ import snowride.model.Point;
 import snowride.model.Troncon;
 import snowride.model.TypeService;
 
-/**
- * Étude de l'accessibilité du domaine (UC8, hypothèse H10).
- * <p>
- * Un point est <em>accessible</em> s'il peut être atteint depuis un point d'entrée et si
- * l'on peut en revenir vers un point d'entrée. On le détermine par deux parcours en largeur
- * (BFS, voir Cormen et al., chap. 22) partant de l'ensemble des entrées : l'un sur le graphe,
- * l'autre sur le graphe inverse (arcs retournés). Chaque parcours visite chaque sommet et
- * chaque arc au plus une fois : O(n + m) avec des listes d'adjacence.
- */
+/** Étude de l'accessibilité du domaine (UC8, hypothèse H10). */
 public final class Accessibilite {
     private Accessibilite() {
     }
 
-    /**
-     * État d'accessibilité du domaine.
-     *
-     * @param atteignables points que l'on peut atteindre depuis une entrée
-     * @param retour       points depuis lesquels on peut rejoindre une entrée
-     */
+    /** État d'accessibilité du domaine. */
     public record Etat(Set<Point> atteignables, Set<Point> retour) {
         /** @return vrai si le point est atteignable et permet de revenir */
         public boolean accessible(Point p) {
@@ -46,14 +33,7 @@ public final class Accessibilite {
         }
     }
 
-    /**
-     * Conséquences d'une ou plusieurs fermetures, par comparaison avec la situation courante.
-     *
-     * @param inaccessibles  points qui ne peuvent plus être atteints depuis une entrée
-     * @param sansRetour     points encore atteignables mais d'où l'on ne peut plus revenir
-     * @param inutilisables  tronçons restés ouverts mais devenus inutilisables
-     * @param servicesPerdus services qui ne sont plus accessibles (« Sanitaires – Chalet du Lac »)
-     */
+    /** Conséquences d'une ou plusieurs fermetures, par comparaison avec la situation courante. */
     public record Consequences(List<Point> inaccessibles, List<Point> sansRetour,
                                List<Troncon> inutilisables, List<String> servicesPerdus) {
         /** @return vrai si la fermeture ne change rien à l'accessibilité */
@@ -69,12 +49,7 @@ public final class Accessibilite {
         }
     }
 
-    /**
-     * Parcours en largeur depuis plusieurs sources.
-     *
-     * @param inverse si vrai, les arcs sont suivis à l'envers
-     * @return l'ensemble des points visités, sources comprises
-     */
+    /** Parcours en largeur depuis plusieurs sources. */
     public static Set<Point> parcours(Domaine domaine, Collection<Point> sources,
                                       Predicate<Troncon> filtre, boolean inverse) {
         Set<Point> vus = new LinkedHashSet<>(sources);
@@ -94,9 +69,7 @@ public final class Accessibilite {
         return vus;
     }
 
-    /**
-     * Calcule l'état d'accessibilité en n'utilisant que les arcs acceptés par le filtre.
-     */
+    /** Calcule l'état d'accessibilité en n'utilisant que les arcs acceptés par le filtre. */
     public static Etat analyser(Domaine domaine, Predicate<Troncon> filtre) {
         List<Point> entrees = domaine.entrees();
         return new Etat(parcours(domaine, entrees, filtre, false), parcours(domaine, entrees, filtre, true));
@@ -107,12 +80,7 @@ public final class Accessibilite {
         return analyser(domaine, Troncon::estOuvert);
     }
 
-    /**
-     * Simule la fermeture de tronçons sans modifier le domaine (F14).
-     *
-     * @param fermetures tronçons que l'on envisage de fermer
-     * @return ce qui change par rapport à la situation courante
-     */
+    /** Simule la fermeture de tronçons sans modifier le domaine (F14). */
     public static Consequences simulerFermeture(Domaine domaine, Collection<Troncon> fermetures) {
         Set<Troncon> fermes = new HashSet<>(fermetures);
         Etat avant = analyser(domaine);
@@ -145,11 +113,7 @@ public final class Accessibilite {
         return new Consequences(inaccessibles, sansRetour, inutilisables, services);
     }
 
-    /**
-     * Repère les tronçons critiques (F15) : ceux dont la fermeture, à elle seule, rendrait
-     * inaccessible au moins un point aujourd'hui accessible. On simule la fermeture de chaque
-     * tronçon ouvert, soit m parcours : O(m (n + m)).
-     */
+    /** Repère les tronçons critiques (F15) : ceux dont la fermeture, à elle seule, rendrait inaccessible au moins un point aujourd'hui accessible. */
     public static List<Troncon> tronconsCritiques(Domaine domaine) {
         List<Troncon> critiques = new ArrayList<>();
         for (Troncon t : domaine.troncons()) {

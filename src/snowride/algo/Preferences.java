@@ -10,11 +10,7 @@ import snowride.model.Remontee;
 import snowride.model.Troncon;
 import snowride.model.TypeRemontee;
 
-/**
- * Critères et préférences d'un usager (cas d'utilisation UC5).
- * Les préférences servent de filtre sur les arcs du graphe : un tronçon refusé est
- * simplement ignoré par les algorithmes (hypothèse H11).
- */
+/** Critères et préférences d'un usager (cas d'utilisation UC5). */
 public final class Preferences {
     private Couleur couleurMax = Couleur.NOIRE;
     private final Set<TypeRemontee> remonteesRefusees = EnumSet.noneOf(TypeRemontee.class);
@@ -63,11 +59,7 @@ public final class Preferences {
         return poidsRemontees;
     }
 
-    /**
-     * Fixe les poids du critère personnalisé, chacun entre 0 et 10.
-     *
-     * @throws IllegalArgumentException si un poids sort de l'intervalle ou si tous sont nuls
-     */
+    /** Fixe les poids du critère personnalisé, chacun entre 0 et 10. */
     public void setPoids(int duree, int difficulte, int remontees) {
         if (duree < 0 || difficulte < 0 || remontees < 0 || duree > 10 || difficulte > 10 || remontees > 10) {
             throw new IllegalArgumentException("chaque poids doit être compris entre 0 et 10");
@@ -80,16 +72,12 @@ public final class Preferences {
         this.poidsRemontees = remontees;
     }
 
-    /**
-     * @return vrai si le tronçon est ouvert et compatible avec les préférences
-     */
+    /** @return vrai si le tronçon est ouvert et compatible avec les préférences */
     public boolean accepte(Troncon t) {
         return t.estOuvert() && compatible(t);
     }
 
-    /**
-     * @return vrai si le tronçon respecte les préférences, sans regarder s'il est ouvert
-     */
+    /** @return vrai si le tronçon respecte les préférences, sans regarder s'il est ouvert */
     public boolean compatible(Troncon t) {
         if (tronconsEvites.contains(t.id())) {
             return false;
@@ -100,12 +88,7 @@ public final class Preferences {
         return !remonteesRefusees.contains(((Remontee) t).type());
     }
 
-    /**
-     * Coût d'un tronçon pour le critère personnalisé (extension multicritère).
-     * Somme pondérée de trois termes ramenés à des ordres de grandeur comparables :
-     * la durée en minutes, la difficulté (0 pour une verte, 6 pour une noire) et une
-     * pénalité fixe de 5 par remontée.
-     */
+    /** Coût d'un tronçon pour le critère personnalisé (extension multicritère). */
     public double coutPersonnalise(Troncon t) {
         double minutes = t.duree() / 60.0;
         double difficulte = t instanceof Piste p ? (p.couleur().niveau() - 1) * 2.0 : 0.0;

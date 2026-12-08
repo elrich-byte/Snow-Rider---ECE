@@ -32,22 +32,12 @@ import snowride.model.TypeRemontee;
 import snowride.model.TypeService;
 import snowride.util.Formats;
 
-/**
- * Vue en mode console (patron MVC). Elle affiche des menus numérotés, lit les saisies et
- * délègue tous les traitements au contrôleur {@link SnowRide}. Aucune saisie invalide
- * n'arrête le programme : la question est reposée.
- */
+/** Vue en mode console (patron MVC). */
 public final class ConsoleVue {
     private final SnowRide app;
     private final Scanner clavier;
     private final PrintStream out;
 
-    /**
-     * @param app     contrôleur
-     * @param entree  flux des saisies (le clavier, ou un texte préparé pour les tests)
-     * @param sortie  flux d'affichage
-     * @param charset encodage des saisies
-     */
     public ConsoleVue(SnowRide app, InputStream entree, PrintStream sortie, Charset charset) {
         this.app = app;
         this.clavier = new Scanner(entree, charset);
@@ -86,8 +76,6 @@ public final class ConsoleVue {
             out.println("Fin des saisies : arrêt du programme.");
         }
     }
-
-    // ------------------------------------------------------------------ saisies
 
     private String lireLigne(String invite) {
         out.print(invite);
@@ -128,11 +116,7 @@ public final class ConsoleVue {
         lireLigne("(Entrée pour continuer) ");
     }
 
-    /**
-     * Fait choisir un point par son numéro ou son nom.
-     *
-     * @param defaut point proposé quand la saisie est vide, ou {@code null}
-     */
+    /** Fait choisir un point par son numéro ou son nom. */
     private Point choisirPoint(String titre, Point defaut) {
         List<Point> points = new ArrayList<>(app.domaine().points());
         out.println(titre);
@@ -161,7 +145,7 @@ public final class ConsoleVue {
         }
     }
 
-    /** Fait choisir un tronçon dans la liste complète ; renvoie {@code null} si l'utilisateur renonce (0). */
+    /** Fait choisir un tronçon dans la liste complète ; renvoie null si l'utilisateur renonce (0). */
     private Troncon choisirTroncon(String titre) {
         List<Troncon> ts = new ArrayList<>(app.domaine().troncons());
         out.println(titre);
@@ -189,12 +173,7 @@ public final class ConsoleVue {
         }
     }
 
-    // ------------------------------------------------------------------ domaines et profils
-
-    /**
-     * @param initial vrai au lancement : on ne peut alors pas annuler
-     * @return faux si aucun domaine n'a pu être chargé au lancement
-     */
+    /** @return faux si aucun domaine n'a pu être chargé au lancement */
     private boolean choisirDomaine(boolean initial) {
         while (true) {
             List<Path> fichiers;
@@ -266,8 +245,6 @@ public final class ConsoleVue {
         return false;
     }
 
-    // ------------------------------------------------------------------ menus
-
     private void menu(boolean gestionnaire) {
         while (true) {
             out.println();
@@ -311,8 +288,6 @@ public final class ConsoleVue {
             }
         }
     }
-
-    // ------------------------------------------------------------------ consultation (UC1, UC2)
 
     private String ligneTroncon(Troncon t) {
         String type = t instanceof Piste p ? "Piste " + p.couleur().libelle() : t.categorie();
@@ -399,8 +374,6 @@ public final class ConsoleVue {
         out.println(n == 0 ? "  Aucun service n'est déclaré." : "  " + ouverts + " ouvert(s) sur " + n + ".");
         pause();
     }
-
-    // ------------------------------------------------------------------ recherches (UC3, UC4, UC5)
 
     private void afficherPreferences() {
         Preferences p = app.preferences();
@@ -601,8 +574,6 @@ public final class ConsoleVue {
         }
         pause();
     }
-
-    // ------------------------------------------------------------------ gestion (UC7, UC8)
 
     private void afficherConsequences(Accessibilite.Consequences c) {
         if (c.aucune()) {

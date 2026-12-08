@@ -20,30 +20,7 @@ import snowride.model.Point;
 import snowride.model.Remontee;
 import snowride.model.Troncon;
 
-/**
- * Prototype du livrable 3 : capacité des remontées et repérage des goulots d'étranglement.
- * <p>
- * Le domaine est vu comme un réseau de transport : chaque remontée a pour capacité le nombre
- * de skieurs qu'elle transporte par heure, une piste a une capacité infinie (on suppose qu'elle
- * ne limite pas le débit). Deux indicateurs sont calculés.
- * <ol>
- * <li><b>Débit maximal et coupe minimale</b> (algorithme d'Edmonds et Karp, 1972, qui applique
- * la méthode de Ford et Fulkerson, 1956, avec des chemins augmentants trouvés en largeur) :
- * nombre maximal de skieurs par heure que l'on peut amener des points d'entrée jusqu'à un
- * ensemble de points. Les remontées de la coupe minimale sont celles qui limitent ce débit :
- * d'après le théorème flot maximal / coupe minimale, augmenter la capacité d'une remontée qui
- * n'est dans aucune coupe minimale ne change rien. Complexité O(n m²) avec des listes
- * d'adjacence.</li>
- * <li><b>Taux de charge estimé</b> : on suppose que les skieurs font des trajets entre deux
- * points tirés au hasard et prennent l'itinéraire le plus rapide. La part des trajets qui
- * passent par une remontée (centralité d'intermédiarité de l'arc, Freeman 1977, calculée comme
- * chez Brandes 2001 avec un seul plus court chemin par couple) multipliée par la fréquentation
- * donne une demande en skieurs par heure ; le taux de charge est la demande divisée par la
- * capacité. Complexité : n calculs de Dijkstra, soit O(n (n + m) log n).</li>
- * </ol>
- * Les capacités et les durées sont passées en paramètre, ce qui permet de simuler une
- * amélioration (capacité augmentée, installation remplacée ou doublée) sans modifier le domaine.
- */
+/** Prototype du livrable 3 : capacité des remontées et repérage des goulots d'étranglement. */
 public final class Saturation {
     private Saturation() {
     }
@@ -55,14 +32,7 @@ public final class Saturation {
     public static final ToDoubleFunction<Troncon> CAPACITES_ACTUELLES =
             t -> t instanceof Remontee r ? r.capacite() : Double.POSITIVE_INFINITY;
 
-    /**
-     * Résultat d'un calcul de flot maximal.
-     *
-     * @param valeur débit maximal en skieurs par heure ({@code Infinity} si une cible est
-     *               accessible depuis une entrée sans prendre de remontée)
-     * @param flux   débit qui passe par chaque tronçon dans la solution trouvée
-     * @param coupe  remontées de la coupe minimale : celles qui limitent le débit
-     */
+    /** Résultat d'un calcul de flot maximal. */
     public record Flot(double valeur, Map<Troncon, Double> flux, List<Troncon> coupe) {
         /** @return vrai si le débit n'est limité par aucune remontée */
         public boolean illimite() {
@@ -70,36 +40,15 @@ public final class Saturation {
         }
     }
 
-    /**
-     * Charge estimée d'une remontée.
-     *
-     * @param remontee la remontée
-     * @param part     part des trajets qui l'empruntent, entre 0 et 1
-     * @param demande  demande estimée en skieurs par heure
-     * @param capacite capacité utilisée pour le calcul, en skieurs par heure
-     * @param taux     demande divisée par la capacité ; au-delà de 1, la remontée est saturée
-     */
+    /** Charge estimée d'une remontée. */
     public record Charge(Remontee remontee, double part, double demande, double capacite, double taux) {
-        /**
-         * @return la fréquentation (trajets par heure) à partir de laquelle la remontée est saturée ;
-         *         elle ne dépend pas de la fréquentation supposée
-         */
+        /** @return la fréquentation (trajets par heure) à partir de laquelle la remontée est saturée ; elle ne dépend pas de la fréquentation supposée */
         public double frequentationCritique() {
             return part == 0 ? Double.POSITIVE_INFINITY : capacite / part;
         }
     }
 
-    /**
-     * Débit maximal des points d'entrée du domaine vers un ensemble de cibles, par l'algorithme
-     * d'Edmonds et Karp sur le graphe résiduel.
-     *
-     * @param domaine  graphe du domaine
-     * @param sources  points de départ des skieurs (en général les entrées)
-     * @param cibles   points à atteindre ; une cible qui est aussi une source est ignorée
-     * @param filtre   tronçons utilisables (en général les tronçons ouverts)
-     * @param capacite capacité de chaque tronçon, positive, éventuellement infinie
-     * @return le débit maximal, le flux par tronçon et la coupe minimale
-     */
+    /** Débit maximal des points d'entrée du domaine vers un ensemble de cibles, par l'algorithme d'Edmonds et Karp sur le graphe résiduel. */
     public static Flot flotMaximal(Domaine domaine, Collection<Point> sources, Collection<Point> cibles,
                                    Predicate<Troncon> filtre, ToDoubleFunction<Troncon> capacite) {
         // Numérotation des sommets : les points, puis une super-source s et un super-puits p.
@@ -168,11 +117,7 @@ public final class Saturation {
         return flotMaximal(domaine, domaine.entrees(), hauts, Troncon::estOuvert, CAPACITES_ACTUELLES);
     }
 
-    /**
-     * Débit d'accès de chaque point : débit maximal des entrées vers ce point seul.
-     *
-     * @return pour chaque point qui n'est pas une entrée, le flot calculé
-     */
+    /** Débit d'accès de chaque point : débit maximal des entrées vers ce point seul. */
     public static Map<Point, Flot> debitsAcces(Domaine domaine, Predicate<Troncon> filtre,
                                                ToDoubleFunction<Troncon> capacite) {
         Map<Point, Flot> r = new LinkedHashMap<>();
@@ -184,22 +129,7 @@ public final class Saturation {
         return r;
     }
 
-    /**
-     * Taux de charge estimé de chaque remontée.
-     * <p>
-     * Pour chaque point de départ s, un Dijkstra donne l'arbre des itinéraires les plus rapides
-     * vers tous les autres points. Le nombre d'itinéraires qui passent par l'arc menant à un
-     * point v est le nombre de points du sous-arbre de v : on l'obtient en remontant les points
-     * par durée décroissante. Le total sur tous les départs, divisé par le nombre de couples
-     * (départ, arrivée) reliés, donne la part de chaque remontée.
-     *
-     * @param domaine       graphe du domaine
-     * @param filtre        tronçons utilisables
-     * @param duree         durée de chaque tronçon, en secondes
-     * @param capacite      capacité de chaque tronçon, en skieurs par heure
-     * @param frequentation nombre de trajets commencés par heure sur le domaine
-     * @return la charge de chaque remontée utilisable, du taux le plus fort au plus faible
-     */
+    /** Taux de charge estimé de chaque remontée. */
     public static List<Charge> charges(Domaine domaine, Predicate<Troncon> filtre, ToDoubleFunction<Troncon> duree,
                                        ToDoubleFunction<Troncon> capacite, double frequentation) {
         Map<Troncon, Double> passages = new HashMap<>();
@@ -244,10 +174,7 @@ public final class Saturation {
         return t -> nouvelles.containsKey(t.id()) ? nouvelles.get(t.id()) : t.duree();
     }
 
-    /**
-     * Graphe résiduel stocké en listes d'adjacence d'arcs numérotés. L'arc a et son arc
-     * inverse sont rangés aux indices a et a ^ 1, ce qui donne l'inverse sans recherche.
-     */
+    /** Graphe résiduel stocké en listes d'adjacence d'arcs numérotés. */
     private static final class Residuel {
         private final List<List<Integer>> adj = new ArrayList<>();
         private final List<Integer> dest = new ArrayList<>();
@@ -260,7 +187,7 @@ public final class Saturation {
             }
         }
 
-        /** Ajoute l'arc u → v de capacité c et son inverse de capacité 0. @return le numéro de l'arc */
+        /** Ajoute l'arc u → v de capacité c et son inverse de capacité 0. */
         int ajouter(int u, int v, double c) {
             int a = dest.size();
             dest.add(v);
@@ -295,7 +222,7 @@ public final class Saturation {
             flux.set(a ^ 1, flux.get(a ^ 1) - b);
         }
 
-        /** Parcours en largeur dans le graphe résiduel. @return vrai si p est atteint depuis s */
+        /** Parcours en largeur dans le graphe résiduel. */
         boolean cheminAugmentant(int s, int p, int[] arcParent) {
             Arrays.fill(arcParent, -1);
             boolean[] vu = new boolean[adj.size()];

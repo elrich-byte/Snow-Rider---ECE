@@ -34,12 +34,7 @@ import snowride.model.TypeRemontee;
 import snowride.model.TypeService;
 import snowride.vue.console.ConsoleVue;
 
-/**
- * Tests automatiques, sans bibliothèque externe.
- * <pre>java -cp out snowride.tests.Tests [dossierDonnees]</pre>
- * Chaque test annonce son objectif ; le programme se termine avec le code 1 si un test échoue.
- * Les tests qui modifient l'état travaillent sur une copie temporaire du dossier de données.
- */
+/** Tests automatiques, sans bibliothèque externe. java -cp out snowride.tests.Tests [dossierDonnees] Chaque test annonce son objectif ; le programme se termine avec le code 1 si un test échoue. */
 public final class Tests {
     private static int reussis;
     private static int echoues;
@@ -141,8 +136,6 @@ public final class Tests {
         return app;
     }
 
-    // ------------------------------------------------------------------ capacité des remontées (livrable 3)
-
     private static void capacites(Path donnees) throws Exception {
         System.out.println("Capacité des remontées et goulots d'étranglement");
         Domaine d = ChargeurDomaine.charger(donnees.resolve("domaines/trois-combes.txt")).domaine();
@@ -196,8 +189,6 @@ public final class Tests {
         }
     }
 
-    // ------------------------------------------------------------------ chargement et validation
-
     private static void chargement(Path donnees) throws Exception {
         System.out.println("Chargement et validation des données");
         ChargeurDomaine.Resultat r = ChargeurDomaine.charger(donnees.resolve("domaines/trois-combes.txt"));
@@ -236,8 +227,6 @@ public final class Tests {
             verifier("fichier introuvable : IOException", true);
         }
     }
-
-    // ------------------------------------------------------------------ itinéraires
 
     private static void itineraires(Path donnees) throws Exception {
         System.out.println("Recherche d'itinéraires (Dijkstra)");
@@ -303,8 +292,6 @@ public final class Tests {
         egal("zone accessible en pistes vertes depuis le Front de neige : 9 points (dont le départ)", 9, app.zoneAccessible(fn).size());
     }
 
-    // ------------------------------------------------------------------ accessibilité
-
     private static void accessibilite(Path donnees) throws Exception {
         System.out.println("Accessibilité et fermetures (parcours en largeur)");
         SnowRide app = app(donnees, "trois-combes.txt");
@@ -332,8 +319,6 @@ public final class Tests {
         verifier("Val Étoile : fermer P1 et P2 ensemble reste sans conséquence (retour par P4, P5)", c3.aucune());
         egal("Val Étoile : fermer T1 isole CH, HA et MI", "CH,HA,MI", idsPoints(val.simulerFermeture(List.of(v.troncon("T1"))).inaccessibles()));
     }
-
-    // ------------------------------------------------------------------ parcours de glisse
 
     private static void parcours(Path donnees) throws Exception {
         System.out.println("Parcours de glisse (heuristique gloutonne)");
@@ -381,8 +366,6 @@ public final class Tests {
         Couleur max = bleu.parcours().couleurLaPlusDifficile();
         verifier("niveau limité au bleu : aucune piste rouge ou noire", max != null && max.niveau() <= Couleur.BLEUE.niveau());
     }
-
-    // ------------------------------------------------------------------ contrôleur, session, sauvegarde
 
     private static void controleur(Path donnees) throws Exception {
         System.out.println("Contrôleur : profils, changement d'état, sauvegarde");
@@ -450,8 +433,6 @@ public final class Tests {
         }
     }
 
-    // ------------------------------------------------------------------ structure du graphe (classe Domaine)
-
     private static void structure(Path donnees) throws Exception {
         System.out.println("Structure du graphe (classe Domaine)");
         Domaine d = ChargeurDomaine.charger(donnees.resolve("domaines/trois-combes.txt")).domaine();
@@ -491,8 +472,6 @@ public final class Tests {
         egal("après les refus, le graphe garde 2 sommets et 1 arc", "2/1",
                 n.points().size() + "/" + n.troncons().size());
     }
-
-    // ------------------------------------------------------------------ second domaine
 
     private static void valEtoile(Path donnees) throws Exception {
         System.out.println("Algorithmes sur un second domaine : Val Étoile");
@@ -542,8 +521,6 @@ public final class Tests {
                 f2.valeur() + "/" + idsTroncons(f2.coupe()));
     }
 
-    // ------------------------------------------------------------------ intégration
-
     private static void integration(Path donnees) throws Exception {
         System.out.println("Intégration : changement de domaine, fichier d'état, cohérence des algorithmes");
         SnowRide app = app(donnees, "trois-combes.txt");
@@ -583,8 +560,6 @@ public final class Tests {
         verifier("pistes vertes : un itinéraire existe vers chaque point de la zone accessible, et vers aucun autre",
                 coherent);
     }
-
-    // ------------------------------------------------------------------ interface console
 
     private static void console(Path donnees) throws Exception {
         System.out.println("Interface console : scénario complet avec saisies erronées");

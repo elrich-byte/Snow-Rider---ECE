@@ -17,36 +17,12 @@ import snowride.model.Remontee;
 import snowride.model.TypeRemontee;
 import snowride.model.TypeService;
 
-/**
- * Lecture d'un domaine skiable depuis un fichier texte (F16, UC9).
- * <p>
- * Format : une information par ligne, champs séparés par des points-virgules. Les lignes vides
- * et celles qui commencent par {@code #} sont ignorées. L'ordre des lignes est libre.
- * <pre>
- * DOMAINE;nom
- * POINT;id;nom;altitude;nature;x;y            nature : ENTREE, POINT_HAUT ou CROISEMENT
- * SERVICE;idPoint;type                        type : SANITAIRES, SALLE_HORS_SAC, RESTAURANT, POSTE_SECOURS
- * BORNE;idPoint
- * PISTE;id;nom;depart;arrivee;couleur;longueur                    longueur en mètres
- * REMONTEE;id;nom;depart;arrivee;type;longueur;duree;attente[;capacite]
- *                                     durée et attente en minutes, capacité en skieurs par heure
- * </pre>
- * La capacité d'une remontée (dixième champ) a été ajoutée avec l'évolution des besoins du
- * livrable 3. Elle est facultative pour que les fichiers plus anciens restent valides : si elle
- * manque, la remontée reçoit la capacité typique de son type et un avertissement le signale.
- * Ce format a été retenu parce qu'il est lisible et modifiable à la main, qu'il se lit ligne
- * par ligne sans bibliothèque externe et qu'une erreur se localise par son numéro de ligne.
- */
+/** Lecture d'un domaine skiable depuis un fichier texte (F16, UC9). */
 public final class ChargeurDomaine {
     private ChargeurDomaine() {
     }
 
-    /**
-     * Résultat d'un chargement réussi.
-     *
-     * @param domaine        le domaine construit
-     * @param avertissements anomalies non bloquantes
-     */
+    /** Résultat d'un chargement réussi. */
     public record Resultat(Domaine domaine, List<String> avertissements) {
     }
 
@@ -61,14 +37,7 @@ public final class ChargeurDomaine {
         }
     }
 
-    /**
-     * Charge et valide un fichier de domaine.
-     *
-     * @param fichier chemin du fichier
-     * @return le domaine et les avertissements éventuels
-     * @throws IOException               si le fichier est introuvable ou illisible
-     * @throws DonneesInvalidesException si le fichier est mal formé ou incohérent
-     */
+    /** Charge et valide un fichier de domaine. */
     public static Resultat charger(Path fichier) throws IOException, DonneesInvalidesException {
         List<String> brutes = Files.readAllLines(fichier, StandardCharsets.UTF_8);
         List<String> erreurs = new ArrayList<>();
@@ -216,7 +185,7 @@ public final class ChargeurDomaine {
         }
     }
 
-    /** Contrôles communs aux pistes et aux remontées. @return vrai si l'en-tête est valide */
+    /** Contrôles communs aux pistes et aux remontées. */
     private static boolean enTeteTroncon(Domaine d, Ligne l, Point dep, Point arr, List<String> erreurs) {
         boolean ok = dep != null && arr != null;
         if (l.champ(1).isEmpty()) {

@@ -3,11 +3,7 @@ package snowride.algo;
 import snowride.model.Troncon;
 import snowride.util.Formats;
 
-/**
- * Grandeur sur laquelle porte la limite d'un parcours de glisse (hypothèse H17) : la durée,
- * la distance ou le nombre de descentes. Chaque valeur associe à un tronçon sa consommation
- * de la limite, c'est-à-dire la valuation de l'arc utilisée par le parcours.
- */
+/** Grandeur sur laquelle porte la limite d'un parcours de glisse (hypothèse H17) : la durée, la distance ou le nombre de descentes. */
 public enum NatureLimite {
     /** Durée totale, en secondes. */
     DUREE("Durée", "minutes"),

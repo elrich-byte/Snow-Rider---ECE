@@ -1,9 +1,6 @@
 package snowride.model;
 
-/**
- * Piste ou remontée reliant deux points, parcourue dans un seul sens :
- * c'est un arc du graphe orienté (hypothèse H3).
- */
+/** Piste ou remontée reliant deux points, parcourue dans un seul sens : c'est un arc du graphe orienté (hypothèse H3). */
 public abstract class Troncon {
     private final String id;
     private final String nom;
@@ -13,13 +10,6 @@ public abstract class Troncon {
     private boolean ouvert = true;
     private String motif = "";
 
-    /**
-     * @param id       identifiant unique dans le domaine
-     * @param nom      nom affiché
-     * @param depart   point de départ
-     * @param arrivee  point d'arrivée
-     * @param longueur longueur en mètres
-     */
     protected Troncon(String id, String nom, Point depart, Point arrivee, double longueur) {
         this.id = id;
         this.nom = nom;
@@ -63,12 +53,7 @@ public abstract class Troncon {
         return motif;
     }
 
-    /**
-     * Change l'état du tronçon.
-     *
-     * @param ouvert nouvel état
-     * @param motif  motif de fermeture (ignoré à l'ouverture)
-     */
+    /** Change l'état du tronçon. */
     public void setEtat(boolean ouvert, String motif) {
         this.ouvert = ouvert;
         this.motif = ouvert || motif == null ? "" : motif.trim();

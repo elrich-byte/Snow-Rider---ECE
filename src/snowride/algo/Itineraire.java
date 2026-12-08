@@ -9,18 +9,11 @@ import snowride.model.Piste;
 import snowride.model.Point;
 import snowride.model.Troncon;
 
-/**
- * Chemin dans le graphe : suite de tronçons consécutifs partant d'un point donné.
- * Sert aussi bien aux itinéraires qu'aux parcours de glisse.
- */
+/** Chemin dans le graphe : suite de tronçons consécutifs partant d'un point donné. */
 public final class Itineraire {
     private final Point depart;
     private final List<Troncon> etapes;
 
-    /**
-     * @param depart point de départ (utile quand la liste d'étapes est vide)
-     * @param etapes tronçons dans l'ordre de parcours
-     */
     public Itineraire(Point depart, List<Troncon> etapes) {
         this.depart = depart;
         this.etapes = List.copyOf(etapes);

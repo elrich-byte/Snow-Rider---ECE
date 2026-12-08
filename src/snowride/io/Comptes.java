@@ -5,22 +5,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Comptes des gestionnaires (F11, hypothèse H2).
- * Le fichier contient une ligne {@code identifiant;motDePasse} par gestionnaire. Les mots de
- * passe y sont en clair : c'est suffisant pour une simulation, pas pour une application réelle.
- */
+/** Comptes des gestionnaires (F11, hypothèse H2). */
 public final class Comptes {
     private Comptes() {
     }
 
-    /**
-     * @param fichier     fichier des comptes
-     * @param identifiant identifiant saisi
-     * @param motDePasse  mot de passe saisi
-     * @return vrai si le couple figure dans le fichier
-     * @throws IOException si le fichier est introuvable ou illisible
-     */
+    /** @return vrai si le couple figure dans le fichier */
     public static boolean verifier(Path fichier, String identifiant, String motDePasse) throws IOException {
         for (String ligne : Files.readAllLines(fichier, StandardCharsets.UTF_8)) {
             String l = ligne.strip();

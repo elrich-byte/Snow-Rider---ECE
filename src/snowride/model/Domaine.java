@@ -7,16 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Domaine skiable, représenté par un graphe orienté.
- * <p>
- * Représentation mémoire : listes d'adjacence. Pour chaque point, on conserve la liste des
- * tronçons qui en partent ({@link #sortants(Point)}) et celle des tronçons qui y arrivent
- * ({@link #entrants(Point)}). Un domaine skiable est un graphe peu dense (quelques tronçons
- * par point) : les listes d'adjacence occupent O(n + m) en mémoire et permettent d'énumérer
- * les voisins d'un point en temps proportionnel à leur nombre, là où une matrice d'adjacence
- * coûterait O(n²) en mémoire et O(n) par énumération.
- */
+/** Domaine skiable, représenté par un graphe orienté. */
 public final class Domaine {
     private final String nom;
     private final Map<String, Point> points = new LinkedHashMap<>();
@@ -32,11 +23,7 @@ public final class Domaine {
         return nom;
     }
 
-    /**
-     * Ajoute un sommet au graphe.
-     *
-     * @throws IllegalArgumentException si l'identifiant est déjà utilisé
-     */
+    /** Ajoute un sommet au graphe. */
     public void ajouterPoint(Point p) {
         if (points.containsKey(p.id())) {
             throw new IllegalArgumentException("identifiant de point en double : " + p.id());
@@ -46,11 +33,7 @@ public final class Domaine {
         entrants.put(p, new ArrayList<>());
     }
 
-    /**
-     * Ajoute un arc au graphe. Ses deux extrémités doivent déjà appartenir au domaine.
-     *
-     * @throws IllegalArgumentException si l'identifiant est déjà utilisé ou si une extrémité est inconnue
-     */
+    /** Ajoute un arc au graphe. */
     public void ajouterTroncon(Troncon t) {
         if (troncons.containsKey(t.id())) {
             throw new IllegalArgumentException("identifiant de tronçon en double : " + t.id());

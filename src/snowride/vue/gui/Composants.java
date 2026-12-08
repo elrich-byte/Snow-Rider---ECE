@@ -49,10 +49,7 @@ final class Composants {
         return Box.createRigidArea(new Dimension(0, hauteur));
     }
 
-    /**
-     * Ligne d'une liste de tronçons : pastille de couleur, nom, trajet, durée et état.
-     * En mode « étape », la ligne porte en plus son numéro dans le chemin.
-     */
+    /** Ligne d'une liste de tronçons : pastille de couleur, nom, trajet, durée et état. */
     static final class CelluleTroncon extends JComponent implements ListCellRenderer<Troncon> {
         private static final long serialVersionUID = 1L;
         private final boolean etape;
@@ -181,7 +178,6 @@ final class Composants {
             setAlignmentX(0f);
         }
 
-        /** @param items couples {valeur, légende} */
         void set(String[][] items) {
             this.items = items;
             setVisible(items.length > 0);

@@ -21,16 +21,7 @@ import javax.swing.UIManager;
 
 import snowride.model.Couleur;
 
-/**
- * Charte graphique de l'interface : couleurs, polices et composants de base.
- * <p>
- * Palette « alpine » : un bleu nuit pour la navigation, un fond neige très clair pour le
- * contenu et un bleu glacier pour les actions. Les pistes gardent leurs couleurs réelles
- * (verte, bleue, rouge, noire), ce qui rend la carte lisible sans légende. L'orange est
- * réservé à la mise en évidence d'un itinéraire, le rouge aux alertes.
- * Polices : Bahnschrift (proche de la signalétique de montagne) pour les titres et les
- * chiffres, Segoe UI pour le texte ; à défaut, la police sans empattement du système.
- */
+/** Charte graphique de l'interface : couleurs, polices et composants de base. */
 final class Theme {
     static final Color NUIT = new Color(0x0B2239);
     static final Color NUIT_CLAIR = new Color(0x163653);
@@ -143,7 +134,7 @@ final class Theme {
         return l;
     }
 
-    /** Bouton à coins arrondis. Primaire : plein, bleu glacier. Secondaire : contour. */
+    /** Bouton à coins arrondis. */
     static final class Bouton extends JButton {
         private static final long serialVersionUID = 1L;
         private final boolean primaire;

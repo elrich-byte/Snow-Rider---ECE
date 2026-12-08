@@ -7,10 +7,7 @@ public final class Formats {
     private Formats() {
     }
 
-    /**
-     * @param secondes durée en secondes
-     * @return « 25 min » ou « 1 h 05 »
-     */
+    /** @return « 25 min » ou « 1 h 05 » */
     public static String duree(double secondes) {
         long minutes = Math.round(secondes / 60.0);
         if (minutes < 60) {
@@ -19,10 +16,7 @@ public final class Formats {
         return String.format("%d h %02d", minutes / 60, minutes % 60);
     }
 
-    /**
-     * @param metres distance en mètres
-     * @return « 850 m » ou « 4,1 km »
-     */
+    /** @return « 850 m » ou « 4,1 km » */
     public static String distance(double metres) {
         if (metres < 1000) {
             return Math.round(metres) + " m";

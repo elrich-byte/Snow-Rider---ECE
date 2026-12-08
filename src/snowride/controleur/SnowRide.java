@@ -26,15 +26,7 @@ import snowride.model.Point;
 import snowride.model.Troncon;
 import snowride.model.TypeService;
 
-/**
- * Contrôleur de l'application (patron MVC).
- * <p>
- * Il fait le lien entre les vues (console ou graphique) et le modèle : les vues n'appellent
- * que ses méthodes et ne modifient jamais le modèle directement. Il ne contient aucun
- * affichage : on peut donc changer d'interface sans toucher au contrôleur ni aux classes
- * métier. Les vues qui veulent être prévenues d'un changement s'inscrivent avec
- * {@link #ajouterEcouteur(Runnable)} (patron observateur).
- */
+/** Contrôleur de l'application (patron MVC). */
 public final class SnowRide {
     /** Nombre d'essais d'authentification avant retour au choix du profil. */
     public static final int ESSAIS_MAX = 3;
@@ -47,14 +39,9 @@ public final class SnowRide {
     private boolean gestionnaire;
     private Preferences preferences = new Preferences();
 
-    /**
-     * @param dossierDonnees dossier contenant {@code domaines/} et {@code gestionnaires.txt}
-     */
     public SnowRide(Path dossierDonnees) {
         this.dossierDonnees = dossierDonnees;
     }
-
-    // ------------------------------------------------------------------ observateurs
 
     /** Inscrit une action à exécuter après chaque changement du modèle ou de la session. */
     public void ajouterEcouteur(Runnable ecouteur) {
@@ -67,12 +54,7 @@ public final class SnowRide {
         }
     }
 
-    // ------------------------------------------------------------------ domaines
-
-    /**
-     * @return les fichiers de domaines disponibles, triés par nom
-     * @throws IOException si le dossier des domaines est illisible
-     */
+    /** @return les fichiers de domaines disponibles, triés par nom */
     public List<Path> domainesDisponibles() throws IOException {
         Path dossier = dossierDonnees.resolve("domaines");
         if (!Files.isDirectory(dossier)) {
@@ -84,14 +66,7 @@ public final class SnowRide {
         }
     }
 
-    /**
-     * Charge un domaine et en fait le domaine actif (F1, F16). En cas d'échec, le domaine
-     * précédent reste actif.
-     *
-     * @return les avertissements non bloquants
-     * @throws IOException               si le fichier est introuvable ou illisible
-     * @throws DonneesInvalidesException si le fichier est mal formé ou incohérent
-     */
+    /** Charge un domaine et en fait le domaine actif (F1, F16). */
     public List<String> chargerDomaine(Path fichier) throws IOException, DonneesInvalidesException {
         ChargeurDomaine.Resultat r = ChargeurDomaine.charger(fichier);
         List<String> avertissements = new ArrayList<>(r.avertissements());
@@ -114,8 +89,6 @@ public final class SnowRide {
         return domaine != null;
     }
 
-    // ------------------------------------------------------------------ session
-
     /** @return le point de la borne utilisée, départ par défaut des recherches (H7) */
     public Point borne() {
         return borne;
@@ -135,19 +108,14 @@ public final class SnowRide {
         return gestionnaire;
     }
 
-    /**
-     * Tente d'ouvrir une session de gestionnaire (UC6).
-     *
-     * @return vrai si l'identifiant et le mot de passe sont reconnus
-     * @throws IOException si le fichier des comptes est illisible
-     */
+    /** Tente d'ouvrir une session de gestionnaire (UC6). */
     public boolean authentifier(String identifiant, String motDePasse) throws IOException {
         gestionnaire = Comptes.verifier(dossierDonnees.resolve("gestionnaires.txt"), identifiant, motDePasse);
         prevenir();
         return gestionnaire;
     }
 
-    /** Revient au profil usager. Les préférences sont remises à zéro (UC5). */
+    /** Revient au profil usager. */
     public void passerUsager() {
         gestionnaire = false;
         preferences = new Preferences();
@@ -160,15 +128,7 @@ public final class SnowRide {
         }
     }
 
-    // ------------------------------------------------------------------ gestion (UC7, UC8)
-
-    /**
-     * Ouvre ou ferme un tronçon et sauvegarde l'état (F12, F13, F17).
-     *
-     * @return faux si le tronçon était déjà dans l'état demandé
-     * @throws AccesRefuseException si l'utilisateur n'est pas gestionnaire
-     * @throws IOException          si l'état n'a pas pu être sauvegardé (le changement reste appliqué)
-     */
+    /** Ouvre ou ferme un tronçon et sauvegarde l'état (F12, F13, F17). */
     public boolean changerEtat(Troncon t, boolean ouvert, String motif) throws AccesRefuseException, IOException {
         exigerGestionnaire();
         if (t.estOuvert() == ouvert) {
@@ -183,14 +143,7 @@ public final class SnowRide {
         return true;
     }
 
-    /**
-     * Ouvre ou ferme un service et sauvegarde l'état (hypothèse H12 révisée, F17).
-     *
-     * @return faux si le service était déjà dans l'état demandé
-     * @throws AccesRefuseException     si l'utilisateur n'est pas gestionnaire
-     * @throws IllegalArgumentException si le service n'existe pas à ce point
-     * @throws IOException              si l'état n'a pas pu être sauvegardé (le changement reste appliqué)
-     */
+    /** Ouvre ou ferme un service et sauvegarde l'état (hypothèse H12 révisée, F17). */
     public boolean changerEtatService(Point p, TypeService service, boolean ouvert)
             throws AccesRefuseException, IOException {
         exigerGestionnaire();
@@ -224,13 +177,7 @@ public final class SnowRide {
         return Accessibilite.analyser(domaine);
     }
 
-    // ------------------------------------------------------------------ recherches (UC3, UC4)
-
-    /**
-     * Recherche un itinéraire avec les préférences courantes (F5 à F7).
-     *
-     * @throws IllegalArgumentException si le départ et l'arrivée sont identiques
-     */
+    /** Recherche un itinéraire avec les préférences courantes (F5 à F7). */
     public Optional<Itineraire> itineraire(Point depart, Point arrivee) {
         if (depart == arrivee) {
             throw new IllegalArgumentException("Vous êtes déjà à destination.");
@@ -238,11 +185,7 @@ public final class SnowRide {
         return PlusCourtChemin.itineraire(domaine, depart, arrivee, preferences);
     }
 
-    /**
-     * Explique pourquoi aucun itinéraire n'a été trouvé.
-     *
-     * @return une phrase indiquant si les critères ou les fermetures sont en cause
-     */
+    /** Explique pourquoi aucun itinéraire n'a été trouvé. */
     public String causeAbsenceItineraire(Point depart, Point arrivee) {
         if (PlusCourtChemin.chemin(domaine, depart, arrivee, Troncon::estOuvert, Troncon::duree).isPresent()) {
             return "Un itinéraire existe, mais pas avec vos critères. Essayez d'accepter des pistes plus "
@@ -257,22 +200,12 @@ public final class SnowRide {
         return "Aucune piste ni remontée ne relie ces deux points, même quand tout est ouvert.";
     }
 
-    /**
-     * Construit un parcours de glisse (F8, H17).
-     *
-     * @param limite limite en secondes, en mètres ou en nombre de descentes, selon {@code nature}
-     */
+    /** Construit un parcours de glisse (F8, H17). */
     public ParcoursGlisse.Resultat parcours(Point depart, double limite, NatureLimite nature, boolean retour) {
         return ParcoursGlisse.construire(domaine, depart, limite, nature, retour, preferences);
     }
 
-    /**
-     * Cherche le service ouvert le plus proche d'un point (F4) : un Dijkstra depuis le point,
-     * puis le minimum parmi les points où ce service est ouvert.
-     *
-     * @return l'itinéraire vers le service (vide d'étapes si le service est sur place),
-     *         ou vide si aucun n'est atteignable
-     */
+    /** Cherche le service ouvert le plus proche d'un point (F4) : un Dijkstra depuis le point, puis le minimum parmi les points où ce service est ouvert. */
     public Optional<Itineraire> serviceLePlusProche(Point depart, TypeService service) {
         PlusCourtChemin.Resultat r = PlusCourtChemin.dijkstra(domaine, depart, preferences::accepte, Troncon::duree, false);
         Point meilleur = null;

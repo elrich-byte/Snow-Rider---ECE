@@ -12,12 +12,7 @@ import snowride.model.Point;
 import snowride.model.Troncon;
 import snowride.model.TypeService;
 
-/**
- * Sauvegarde de l'état des tronçons et des services (F17, hypothèses H12 révisée et H13).
- * L'état est écrit dans un fichier distinct de la description du domaine : une ligne
- * {@code idTroncon;motif} par tronçon fermé et une ligne {@code SERVICE;idPoint;type} par
- * service fermé. Le fichier de description n'est jamais modifié.
- */
+/** Sauvegarde de l'état des tronçons et des services (F17, hypothèses H12 révisée et H13). */
 public final class EtatDomaine {
     private EtatDomaine() {
     }
@@ -30,11 +25,7 @@ public final class EtatDomaine {
         return fichierDomaine.resolveSibling(base + ".etat");
     }
 
-    /**
-     * Écrit la liste des tronçons et des services fermés.
-     *
-     * @throws IOException si le fichier ne peut pas être écrit
-     */
+    /** Écrit la liste des tronçons et des services fermés. */
     public static void sauver(Domaine d, Path fichierEtat) throws IOException {
         List<String> lignes = new ArrayList<>();
         lignes.add("# État du domaine « " + d.nom() + " » : tronçons fermés (identifiant;motif) "
@@ -54,12 +45,7 @@ public final class EtatDomaine {
         Files.write(fichierEtat, lignes, StandardCharsets.UTF_8);
     }
 
-    /**
-     * Applique au domaine les fermetures enregistrées. Un fichier absent signifie « tout est ouvert ».
-     *
-     * @return les avertissements (identifiants ou services inconnus)
-     * @throws IOException si le fichier existe mais ne peut pas être lu
-     */
+    /** Applique au domaine les fermetures enregistrées. */
     public static List<String> appliquer(Domaine d, Path fichierEtat) throws IOException {
         List<String> avertissements = new ArrayList<>();
         if (!Files.exists(fichierEtat)) {
@@ -85,7 +71,7 @@ public final class EtatDomaine {
         return avertissements;
     }
 
-    /** Applique une ligne {@code SERVICE;idPoint;type}. */
+    /** Applique une ligne SERVICE;idPoint;type. */
     private static void fermerService(Domaine d, String ligne, List<String> avertissements) {
         String[] champs = ligne.split(";", -1);
         Point p = champs.length == 3 ? d.point(champs[1].trim()) : null;
