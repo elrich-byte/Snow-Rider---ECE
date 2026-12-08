@@ -13,6 +13,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import snowride.algo.Preferences;
+import snowride.algo.PlusCourtChemin;
 import snowride.algo.Accessibilite;
 import snowride.algo.Critere;
 import snowride.algo.Itineraire;
@@ -96,6 +98,7 @@ public final class Tests {
             valEtoile(donnees);
             controleur(donnees);
             console(donnees);
+            domaineReel(donnees);
             integration(donnees);
         } finally {
             supprimer(donnees);
@@ -356,6 +359,14 @@ public final class Tests {
                 trois.trouve() && trois.parcours().arrivee() == fn);
         verifier("il comporte entre 1 et 3 descentes",
                 trois.trouve() && trois.parcours().nbDescentes() >= 1 && trois.parcours().nbDescentes() <= 3);
+        ParcoursGlisse.Resultat longueur = app.parcours(fn, 8000, NatureLimite.LONGUEUR_DESCENTES, true);
+        verifier("8 km de descente avec retour : parcours trouvé, revenu au départ, dans la limite",
+                longueur.trouve() && longueur.parcours().arrivee() == fn && longueur.parcours().nbDescentes() >= 1
+                        && longueur.parcours().distanceDescente() <= 8000);
+        ParcoursGlisse.Resultat courte = app.parcours(fn, 5000, NatureLimite.LONGUEUR_DESCENTES, false);
+        verifier("5 km de descente sans retour : limite respectée, le parcours finit par une piste",
+                courte.trouve() && courte.parcours().distanceDescente() <= 5000
+                        && courte.parcours().etapes().get(courte.parcours().etapes().size() - 1).estPiste());
         ParcoursGlisse.Resultat deux = app.parcours(fn, 2, NatureLimite.DESCENTES, false);
         verifier("2 descentes sans retour : au plus 2 pistes, sans remontée inutile à la fin",
                 deux.trouve() && deux.parcours().nbDescentes() <= 2 && deux.parcours().nbDescentes() >= 1
@@ -561,6 +572,22 @@ public final class Tests {
                 coherent);
     }
 
+    private static void domaineReel(Path donnees) throws Exception {
+        System.out.println("Domaine réel : Le Collet d'Allevard");
+        ChargeurDomaine.Resultat r = ChargeurDomaine.charger(donnees.resolve("domaines/zone-reelle-collet-allevard.txt"));
+        Domaine d = r.domaine();
+        egal("49 points, 80 pistes, 10 remontées", "49/80/10",
+                d.points().size() + "/" + d.pistes().size() + "/" + d.remontees().size());
+        egal("aucun avertissement", 0, r.avertissements().size());
+        Preferences p = new Preferences();
+        verifier("depuis le Super Collet, tous les autres points sont atteignables", d.points().stream()
+                .filter(x -> x != d.point("P22"))
+                .allMatch(x -> PlusCourtChemin.chemin(d, d.point("P22"), x, p::accepte, Troncon::duree).isPresent()));
+        ParcoursGlisse.Resultat g = ParcoursGlisse.construire(d, d.point("P22"), 7200, NatureLimite.DUREE, true, p);
+        verifier("parcours de 2 h avec retour trouvé, dans la limite",
+                g.trouve() && g.parcours().arrivee() == d.point("P22") && g.parcours().duree() <= 7200);
+    }
+
     private static void console(Path donnees) throws Exception {
         System.out.println("Interface console : scénario complet avec saisies erronées");
         // Domaine 1, usager, itinéraire (saisies invalides comprises), profil gestionnaire avec un
@@ -574,12 +601,15 @@ public final class Tests {
                 "10", "R2", "vent fort", "o",    // fermer R2
                 "3", "", "Col des Aigles", "n", "n",              // plus d'itinéraire
                 "10", "R2", "o",                 // rouvrir R2
+                "15", "6000", "o", "R3", "1600", "",              // capacité des remontées
                 "9", "0") + "\n";
         ByteArrayOutputStream tampon = new ByteArrayOutputStream();
         SnowRide app = new SnowRide(donnees);
         new ConsoleVue(app, new ByteArrayInputStream(saisies.getBytes(StandardCharsets.UTF_8)),
                 new PrintStream(tampon, true, StandardCharsets.UTF_8), StandardCharsets.UTF_8).demarrer();
         String sortie = tampon.toString(StandardCharsets.UTF_8);
+        verifier("menu capacité : débit vers les points hauts affiché", sortie.contains("points hauts : 1700 skieurs/h"));
+        verifier("menu capacité : amélioration simulée", sortie.contains("2500 skieurs/h"));
         verifier("saisie non numérique signalée", sortie.contains("un nombre est attendu"));
         verifier("choix hors liste signalé", sortie.contains("Choix hors liste"));
         verifier("point inconnu signalé", sortie.contains("Ce point n'existe pas"));

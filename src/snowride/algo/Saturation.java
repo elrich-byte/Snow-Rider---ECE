@@ -20,7 +20,7 @@ import snowride.model.Point;
 import snowride.model.Remontee;
 import snowride.model.Troncon;
 
-/** Prototype du livrable 3 : capacité des remontées et repérage des goulots d'étranglement. */
+/** Capacité des remontées et repérage des goulots d'étranglement. */
 public final class Saturation {
     private Saturation() {
     }

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -17,11 +18,13 @@ import snowride.algo.NatureLimite;
 import snowride.algo.ParcoursGlisse;
 import snowride.algo.PlusCourtChemin;
 import snowride.algo.Preferences;
+import snowride.algo.Saturation;
 import snowride.io.ChargeurDomaine;
 import snowride.io.Comptes;
 import snowride.io.DonneesInvalidesException;
 import snowride.io.EtatDomaine;
 import snowride.model.Domaine;
+import snowride.model.NaturePoint;
 import snowride.model.Point;
 import snowride.model.Troncon;
 import snowride.model.TypeService;
@@ -173,6 +176,27 @@ public final class SnowRide {
     }
 
     /** @return l'état d'accessibilité courant du domaine */
+    /** Débit maximal des entrées vers les points hauts, avec des capacités éventuellement simulées (F19, F20). */
+    public Saturation.Flot debitPointsHauts(Map<String, Double> simulees) throws AccesRefuseException {
+        exigerGestionnaire();
+        List<Point> hauts = domaine.points().stream().filter(p -> p.nature() == NaturePoint.POINT_HAUT).toList();
+        return Saturation.flotMaximal(domaine, domaine.entrees(), hauts, Troncon::estOuvert,
+                Saturation.capacitesModifiees(simulees));
+    }
+
+    /** Débit d'accès de chaque point depuis les entrées (F19). */
+    public Map<Point, Saturation.Flot> debitsAcces() throws AccesRefuseException {
+        exigerGestionnaire();
+        return Saturation.debitsAcces(domaine, Troncon::estOuvert, Saturation.CAPACITES_ACTUELLES);
+    }
+
+    /** Charge estimée des remontées pour une fréquentation en trajets par heure (F19). */
+    public List<Saturation.Charge> chargesRemontees(double frequentation) throws AccesRefuseException {
+        exigerGestionnaire();
+        return Saturation.charges(domaine, Troncon::estOuvert, Troncon::duree, Saturation.CAPACITES_ACTUELLES,
+                frequentation);
+    }
+
     public Accessibilite.Etat accessibilite() {
         return Accessibilite.analyser(domaine);
     }

@@ -16,6 +16,7 @@ import java.util.Set;
 import snowride.algo.Accessibilite;
 import snowride.algo.Critere;
 import snowride.algo.Itineraire;
+import snowride.algo.Saturation;
 import snowride.algo.NatureLimite;
 import snowride.algo.ParcoursGlisse;
 import snowride.algo.Preferences;
@@ -263,9 +264,10 @@ public final class ConsoleVue {
                 out.println("12. Tronçons critiques");
                 out.println("13. Charger un autre domaine");
                 out.println("14. Ouvrir ou fermer un service");
+                out.println("15. Capacité des remontées");
             }
             out.println(" 9. Changer de profil");
-            int choix = lireEntier("> ", 1, gestionnaire ? 14 : 9);
+            int choix = lireEntier("> ", 1, gestionnaire ? 15 : 9);
             switch (choix) {
                 case 1 -> consulterDomaine();
                 case 2 -> consulterEtat();
@@ -283,9 +285,53 @@ public final class ConsoleVue {
                 case 12 -> tronconsCritiques();
                 case 13 -> choisirDomaine(false);
                 case 14 -> modifierEtatService();
+                case 15 -> capaciteRemontees();
                 default -> {
                 }
             }
+        }
+    }
+
+    private static String debit(Saturation.Flot f) {
+        return f.illimite() ? "illimité (une piste suffit)" : Math.round(f.valeur()) + " skieurs/h";
+    }
+
+    private static String coupe(Saturation.Flot f) {
+        return f.coupe().isEmpty() ? "-" : String.join(", ", f.coupe().stream().map(Troncon::id).toList());
+    }
+
+    /** Indicateurs de capacité et simulation d'une amélioration (F19, F20). */
+    private void capaciteRemontees() {
+        try {
+            Saturation.Flot hauts = app.debitPointsHauts(Map.of());
+            out.println();
+            out.println("Débit maximal vers les points hauts : " + debit(hauts) + " - goulot : " + coupe(hauts));
+            out.println("Débit d'accès à chaque point :");
+            for (Map.Entry<Point, Saturation.Flot> e : app.debitsAcces().entrySet()) {
+                out.printf("  %-22s %-28s goulot : %s%n", e.getKey().nom(), debit(e.getValue()), coupe(e.getValue()));
+            }
+            int frequentation = lireEntier("Fréquentation en trajets par heure (0 = passer) : ", 0, 100000);
+            if (frequentation > 0) {
+                out.println("Charge estimée des remontées :");
+                for (Saturation.Charge c : app.chargesRemontees(frequentation)) {
+                    out.printf("  %-4s %-20s demande %6d  capacité %6d  taux %.2f%n", c.remontee().id(),
+                            c.remontee().nom(), Math.round(c.demande()), Math.round(c.capacite()), c.taux());
+                }
+            }
+            if (lireOuiNon("Simuler une nouvelle capacité ?")) {
+                String id = lireLigne("Identifiant de la remontée : ").trim().toUpperCase();
+                if (app.domaine().remontees().stream().noneMatch(r -> r.id().equals(id))) {
+                    out.println("Cette remontée n'existe pas.");
+                } else {
+                    double nouvelle = lireEntier("Capacité simulée (skieurs/h) : ", 1, 100000);
+                    Saturation.Flot f = app.debitPointsHauts(Map.of(id, nouvelle));
+                    out.println("Débit vers les points hauts : " + debit(hauts) + " -> " + debit(f) + " - goulot : "
+                            + coupe(f) + " (le domaine n'est pas modifié)");
+                }
+            }
+            pause();
+        } catch (AccesRefuseException e) {
+            out.println(e.getMessage());
         }
     }
 

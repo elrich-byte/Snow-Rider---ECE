@@ -100,6 +100,11 @@ public final class ParcoursGlisse {
             courant = meilleur.arrivee();
         }
 
+        // Sans retour, une remontée placée après la dernière piste ne sert à rien.
+        while (!retour && !etapes.isEmpty() && !etapes.get(etapes.size() - 1).estPiste()) {
+            etapes.remove(etapes.size() - 1);
+        }
+
         if (retour && courant != depart) {
             // Retour le moins coûteux pour la limite, le plus rapide à égalité (départage par la durée).
             ToDoubleFunction<Troncon> coutRetour = nature == NatureLimite.DUREE

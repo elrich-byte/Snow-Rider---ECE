@@ -3,14 +3,16 @@ package snowride.algo;
 import snowride.model.Troncon;
 import snowride.util.Formats;
 
-/** Grandeur sur laquelle porte la limite d'un parcours de glisse (hypothèse H17) : la durée, la distance ou le nombre de descentes. */
+/** Grandeur sur laquelle porte la limite d'un parcours de glisse (hypothèse H17) : la durée, la distance, le nombre ou la longueur des descentes. */
 public enum NatureLimite {
     /** Durée totale, en secondes. */
     DUREE("Durée", "minutes"),
     /** Distance totale, en mètres. */
     DISTANCE("Distance", "kilomètres"),
     /** Nombre de pistes empruntées. */
-    DESCENTES("Nombre de descentes", "descentes");
+    DESCENTES("Nombre de descentes", "descentes"),
+    /** Longueur cumulée des pistes, en mètres. */
+    LONGUEUR_DESCENTES("Longueur de descente", "kilomètres");
 
     private final String libelle;
     private final String unite;
@@ -33,7 +35,7 @@ public enum NatureLimite {
     public double depuisSaisie(double saisie) {
         return switch (this) {
             case DUREE -> saisie * 60.0;
-            case DISTANCE -> saisie * 1000.0;
+            case DISTANCE, LONGUEUR_DESCENTES -> saisie * 1000.0;
             case DESCENTES -> saisie;
         };
     }
@@ -44,6 +46,7 @@ public enum NatureLimite {
             case DUREE -> t.duree();
             case DISTANCE -> t.longueur();
             case DESCENTES -> t.estPiste() ? 1.0 : 0.0;
+            case LONGUEUR_DESCENTES -> t.estPiste() ? t.longueur() : 0.0;
         };
     }
 
@@ -51,7 +54,7 @@ public enum NatureLimite {
     public String formater(double valeur) {
         return switch (this) {
             case DUREE -> Formats.duree(Math.ceil(valeur / 60.0) * 60.0);
-            case DISTANCE -> Formats.distance(Math.ceil(valeur / 100.0) * 100.0);
+            case DISTANCE, LONGUEUR_DESCENTES -> Formats.distance(Math.ceil(valeur / 100.0) * 100.0);
             case DESCENTES -> Formats.pluriel((int) Math.ceil(valeur), "descente");
         };
     }
