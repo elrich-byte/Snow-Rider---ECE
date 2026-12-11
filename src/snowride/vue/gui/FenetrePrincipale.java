@@ -62,6 +62,7 @@ import snowride.vue.gui.Theme.Onglet;
 /** Vue graphique (patron MVC) : extension « interface graphique interactive ». */
 public final class FenetrePrincipale extends JFrame {
     private static final long serialVersionUID = 1L;
+    /** Sections du panneau de droite. */
     public static final String CARTE = "carte", ITINERAIRE = "itineraire", PARCOURS = "parcours",
             SERVICES = "services", GESTION = "gestion";
 
@@ -108,6 +109,7 @@ public final class FenetrePrincipale extends JFrame {
     private final Bouton btBascule = new Bouton("Fermer", true);
     private final PanneauResultat resGestion = new PanneauResultat();
 
+    /** Lance l'interface graphique et charge le premier domaine disponible. */
     public static void lancer(SnowRide app) {
         SwingUtilities.invokeLater(() -> {
             Theme.installer();
@@ -117,6 +119,7 @@ public final class FenetrePrincipale extends JFrame {
         });
     }
 
+    /** Construit la fenêtre sans l'afficher. */
     public FenetrePrincipale(SnowRide app) {
         super("SnowRide");
         this.app = app;
@@ -148,6 +151,7 @@ public final class FenetrePrincipale extends JFrame {
         rafraichir();
     }
 
+    /** Charge le premier domaine du dossier ; en cas d'échec, affiche l'erreur. */
     public void chargerPremierDomaine() {
         try {
             List<Path> fichiers = app.domainesDisponibles();
@@ -216,6 +220,7 @@ public final class FenetrePrincipale extends JFrame {
         return m;
     }
 
+    /** Gabarit commun des sections : titre, sous-titre, formulaire en haut, contenu extensible. */
     private static JPanel section(String titre, String sousTitre, JComponent haut, JComponent centre) {
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(Theme.BLANC);
@@ -320,16 +325,17 @@ public final class FenetrePrincipale extends JFrame {
         Bouton composer = new Bouton("Composer mon parcours", true);
         composer.addActionListener(e -> chercherParcours());
         haut.add(composer);
-        return section("Parcours de glisse", "Un parcours limité en durée, en distance ou en nombre de descentes, "
+        return section("Parcours de glisse", "Un parcours limité en durée, en distance, en nombre ou en longueur de descentes, "
                 + "avec le plus de descente possible.", haut, resParcours);
     }
 
+    /** Adapte l'unité et les bornes de la limite à la nature choisie (H17). */
     private void majLimite() {
         NatureLimite n = (NatureLimite) cbLimite.getSelectedItem();
         lblLimite.setText(("Limite (" + n.unite() + ")").toUpperCase());
         spLimite.setModel(switch (n) {
             case DUREE -> new SpinnerNumberModel(120, 10, 600, 10);
-            case DISTANCE -> new SpinnerNumberModel(15, 1, 100, 1);
+            case DISTANCE, LONGUEUR_DESCENTES -> new SpinnerNumberModel(15, 1, 100, 1);
             case DESCENTES -> new SpinnerNumberModel(6, 1, 100, 1);
         });
     }
@@ -404,6 +410,7 @@ public final class FenetrePrincipale extends JFrame {
         return p;
     }
 
+    /** Affiche une section du panneau de droite. */
     public void afficherSection(String nom) {
         if (GESTION.equals(nom) && !app.estGestionnaire()) {
             nom = CARTE;
@@ -417,6 +424,7 @@ public final class FenetrePrincipale extends JFrame {
         }
     }
 
+    /** Remet l'affichage en accord avec le modèle. */
     private void rafraichir() {
         maj = true;
         Domaine d = app.domaine();
@@ -586,6 +594,7 @@ public final class FenetrePrincipale extends JFrame {
                 + (rep.isEmpty() ? "" : " &nbsp;·&nbsp; pistes : " + rep);
     }
 
+    /** Lance la recherche d'itinéraire entre les deux points choisis (UC3). */
     public void chercherItineraire() {
         Point a = (Point) cbDepart.getSelectedItem();
         Point b = (Point) cbArrivee.getSelectedItem();
@@ -607,6 +616,7 @@ public final class FenetrePrincipale extends JFrame {
         carte.setSurligne(it.get());
     }
 
+    /** Fixe le départ et l'arrivée de la section Itinéraire. */
     public void choisirExtremites(Point depart, Point arrivee) {
         if (depart != null) {
             cbDepart.setSelectedItem(depart);
@@ -616,6 +626,7 @@ public final class FenetrePrincipale extends JFrame {
         }
     }
 
+    /** Compose un parcours de glisse avec les réglages de la section (UC4). */
     public void chercherParcours() {
         Point a = (Point) cbDepartParcours.getSelectedItem();
         carte.effacerMarques();
@@ -727,6 +738,7 @@ public final class FenetrePrincipale extends JFrame {
         changerEtat(ouvrir ? sel : sel.stream().filter(Troncon::estOuvert).toList(), ouvrir);
     }
 
+    /** Ouvre ou ferme des tronçons, après affichage des conséquences et confirmation. */
     private void changerEtat(List<Troncon> troncons, boolean ouvrir) {
         if (troncons.isEmpty()) {
             return;
@@ -766,6 +778,7 @@ public final class FenetrePrincipale extends JFrame {
         }
     }
 
+    /** Choix d'un service à ouvrir ou à fermer (H12 révisée). */
     private void gererServices() {
         List<Point> points = new ArrayList<>();
         List<TypeService> types = new ArrayList<>();
@@ -792,6 +805,7 @@ public final class FenetrePrincipale extends JFrame {
         }
     }
 
+    /** Ouvre un service fermé ou ferme un service ouvert. */
     private void basculerService(Point p, TypeService s) {
         boolean ouvrir = !p.serviceOuvert(s);
         try {
@@ -893,6 +907,7 @@ public final class FenetrePrincipale extends JFrame {
         m.show(carte, e.getX(), e.getY());
     }
 
+    /** Sélectionne un tronçon et affiche les conséquences de sa fermeture (captures d'écran). */
     void demoSimulation(Troncon t) {
         listeGestion.setSelectedValue(t, true);
         montrerConsequences(List.of(t), app.simulerFermeture(List.of(t)));
